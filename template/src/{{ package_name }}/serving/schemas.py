@@ -9,7 +9,7 @@ class Record(BaseModel):
     """One observation. Fields must match ``data.ingest.FEATURE_COLUMNS``
     (a parity test in ``tests/unit/test_parity.py`` enforces it)."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     x1: float
     x2: float

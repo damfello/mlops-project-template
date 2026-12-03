@@ -14,8 +14,12 @@ from contextlib import asynccontextmanager
 from typing import Any
 
 import joblib
+import numpy as np
 import pandas as pd
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from loguru import logger
 
 from .. import __version__
@@ -49,6 +53,16 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(title="Prediction API", version=__version__, lifespan=lifespan)
 
 
+@app.exception_handler(RequestValidationError)
+async def validation_error_handler(
+    _: Request, exc: RequestValidationError
+) -> JSONResponse:
+    # FastAPI's default handler echoes the rejected input, and NaN or Infinity
+    # cannot be written as JSON (the 422 became a 500). Report without it.
+    errors = [{k: v for k, v in e.items() if k != "input"} for e in exc.errors()]
+    return JSONResponse(status_code=422, content={"detail": jsonable_encoder(errors)})
+
+
 @app.get("/health", response_model=HealthResponse)
 def health() -> HealthResponse:
     return HealthResponse(
@@ -64,6 +78,9 @@ def predict(request: PredictRequest) -> PredictResponse:
         raise HTTPException(status_code=503, detail="Model not loaded")
     raw = pd.DataFrame([record.model_dump() for record in request.records])
     features = build_features(raw)  # same code path as training
+    if not np.isfinite(features.to_numpy()).all():
+        # e.g. finite inputs whose product overflows: a client error, not a 500
+        raise HTTPException(status_code=422, detail="Features are not finite")
     probabilities = state["model"].predict_proba(features)[:, 1]
     return PredictResponse(
         probabilities=[round(float(p), 6) for p in probabilities],

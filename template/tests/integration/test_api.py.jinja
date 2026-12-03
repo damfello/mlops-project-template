@@ -49,6 +49,21 @@ def test_invalid_payload_is_rejected(client_with_model):
     assert response.status_code == 422
 
 
+@pytest.mark.parametrize("value", ["NaN", "Infinity", "-Infinity"])
+def test_non_finite_input_is_rejected(client_with_model, value):
+    body = '{"records": [{"x1": ' + value + ', "x2": 1.0, "x3": 0.0, "x4": 0.0}]}'
+    response = client_with_model.post(
+        "/predict", content=body, headers={"Content-Type": "application/json"}
+    )
+    assert response.status_code == 422
+
+
+def test_overflowing_features_are_rejected(client_with_model):
+    record = {**RECORD, "x1": 1e308, "x2": 1e308}
+    response = client_with_model.post("/predict", json={"records": [record]})
+    assert response.status_code == 422
+
+
 def test_predict_without_model_returns_503(client_without_model):
     assert client_without_model.get("/health").json()["model_loaded"] is False
     response = client_without_model.post("/predict", json={"records": [RECORD]})
