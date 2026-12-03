@@ -47,22 +47,25 @@ jobs:
   docker:
     name: Docker build & smoke test
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     needs: quality
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Build serving image
-        run: docker build -t app:ci .
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "{{ python_version }}"
+          enable-cache: true
 
-      - name: Smoke test /health
-        run: |
-          docker run -d --name app -p 8000:8000 app:ci
-          for i in $(seq 1 20); do
-            curl -fsS localhost:8000/health && exit 0
-            sleep 1
-          done
-          docker logs app
-          exit 1
+      # The image ships the champion, so CI trains one on the example data
+      # first. With real data, export the champion from a shared MLflow server.
+      - name: Train and export the champion
+        run: uv run --locked poe pipeline
+
+      - name: Build serving image
+        run: uv run --locked poe docker-build
+
+      - name: Smoke test /health and /predict
+        run: uv run --locked poe docker-smoke

@@ -22,7 +22,8 @@ RUN useradd --create-home --uid 1000 app
 WORKDIR /app
 COPY --from=builder --chown=app:app /app/.venv /app/.venv
 COPY --chown=app:app configs/ configs/
-COPY --chown=app:app models/ models/
+# The champion exported by `poe pipeline`: each image ships one model version.
+COPY --chown=app:app models/model.joblib models/model.meta.json models/
 
 ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \

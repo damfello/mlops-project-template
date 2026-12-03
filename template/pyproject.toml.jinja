@@ -196,8 +196,25 @@ help = "Build the serving image"
 cmd = "docker build -t {{ project_slug }}:dev ."
 
 [tool.poe.tasks.docker-run]
-help = "Run the serving image (mounts ./models)"
-cmd = "docker run --rm -p 8000:8000 -v ./models:/app/models {{ project_slug }}:dev"
+help = "Run the serving image"
+cmd = "docker run --rm -p 8000:8000 {{ project_slug }}:dev"
+
+[tool.poe.tasks.docker-smoke]
+help = "Start the image and check it loads the model and answers /predict"
+shell = """
+docker run -d --rm --name {{ project_slug }}-smoke -p 8000:8000 {{ project_slug }}:dev > /dev/null
+trap 'docker rm -f {{ project_slug }}-smoke > /dev/null' EXIT
+for i in $(seq 1 30); do
+  if curl -fs localhost:8000/health | grep -q '"model_loaded":true'; then
+    curl -fsS -X POST localhost:8000/predict -H "Content-Type: application/json" \
+      -d '{"records": [{"x1": 1.0, "x2": -0.5, "x3": 0.2, "x4": 0.0}]}'
+    exit $?
+  fi
+  sleep 1
+done
+docker logs {{ project_slug }}-smoke
+exit 1
+"""
 {%- if use_dvc %}
 
 [tool.poe.tasks.repro]

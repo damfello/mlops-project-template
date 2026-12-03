@@ -81,6 +81,7 @@ Docker (serving image only contains core + `serving` dependencies):
 ```bash
 uv run poe pipeline          # exports the champion to models/model.joblib
 uv run poe docker-build
+uv run poe docker-smoke      # checks /health and /predict (what CI runs)
 uv run poe docker-run        # then open http://localhost:8000/health
 ```
 {%- if use_dvc or use_dbt or use_prefect or use_compose or use_monitoring %}

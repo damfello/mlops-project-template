@@ -72,17 +72,8 @@ jobs:
           PROFILE: ${{ matrix.profile }}
         run: |
           cd "$RUNNER_TEMP_DIR"/demo-"$PROFILE"-py*
-          docker build -t demo:ci .
-          docker run -d --name demo -p 8000:8000 \
-            -v "$PWD/models:/app/models:ro" demo:ci
-          for i in $(seq 1 30); do
-            if curl -fsS localhost:8000/health | grep -q '"model_loaded":true'; then
-              exit 0
-            fi
-            sleep 1
-          done
-          docker logs demo
-          exit 1
+          uv run poe docker-build
+          uv run poe docker-smoke
 
   min-versions:
     name: minimum Copier and uv (base)
