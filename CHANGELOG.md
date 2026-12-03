@@ -4,6 +4,31 @@ What changes for projects created or updated with this template. Format:
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org).
 
+## [0.5.0] - 2026-12-03
+
+### Added
+- `promote` stage: a trained model is served only if it passes the quality gate
+  and beats the current champion on the same test split. Promoted models become
+  versions in the MLflow Model Registry, and the served one has the alias
+  `champion`.
+- `uv run poe export-champion`: re-exports the champion after you move the alias
+  by hand (rollback).
+- `uv run poe docker-smoke`: starts the image and checks that it loads the model
+  and answers `/predict`. CI runs it too.
+- CI also runs weekly and can be started by hand.
+- Dependabot also updates the pre-commit hooks.
+
+### Changed
+- `train` writes `models/candidate.joblib`. `models/model.joblib` is always the
+  exported champion, and `/health` and `/predict` report its registry version
+  (`name/N`).
+- The Docker image ships the champion: run `uv run poe pipeline` before
+  `docker-build`. `docker-run` and compose no longer mount `./models`.
+- Projects require uv 0.13.12 or newer; CI uses the newest uv.
+
+### Fixed
+- `random_forest` failed when the model was saved to MLflow.
+
 ## [0.4.0] - 2026-12-03
 
 ### Changed
@@ -81,6 +106,7 @@ What changes for projects created or updated with this template. Format:
 - Optional components: DVC, dbt + DuckDB, Prefect, docker compose with an MLflow
   server, Evidently.
 
+[0.5.0]: https://github.com/damfello/mlops-project-template/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/damfello/mlops-project-template/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/damfello/mlops-project-template/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/damfello/mlops-project-template/compare/v0.2.0...v0.3.0

@@ -106,6 +106,8 @@ git commit -am "chore: update from template vX.Y.Z"
 | `uv sync --locked` fails in CI | `uv lock` locally and commit `uv.lock` |
 | pre-commit modified files and the commit stopped | `git add -A` and commit again |
 | `docker: command not found` in Ubuntu | Enable WSL integration in Docker Desktop |
+| `docker build` fails: `models/model.joblib` not found | The image ships the champion: run `uv run poe pipeline` first |
+| `Required uv version ... does not match` | `uv self update` |
 | Everything shows as modified on Windows | Line endings: `.gitattributes` handles it; work in WSL |
 | `ERROR: git has no identity` during `copier copy` | Copier removed the half-created project. Set `user.name` and `user.email` (§0) and run `copier copy` again |
 | Project created with setup = No (no `.git`, no `.venv`) | Run the setup manually: `git init -b main && uv sync && uv run pre-commit install && git add -A && git commit -m "chore: scaffold from mlops-project-template"` |

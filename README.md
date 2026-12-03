@@ -35,17 +35,17 @@ uvx copier update --trust --data use_prefect=true
 
 ## What you get
 
-| Base (always)                                   | Optional (ask at creation / update)          |
-|-------------------------------------------------|----------------------------------------------|
-| `src/` package organised by ML stage            | **DVC** – data & pipeline versioning         |
-| Pydantic config (YAML + env vars)               | **dbt + DuckDB** – SQL transformations/tests |
-| Data contracts (pandera)                        | **Prefect** – orchestration & scheduling     |
-| Tests: unit / data / model (MFT·INV·DIR) / integration | **docker compose** – API + MLflow server |
-| MLflow tracking (local SQLite)                  | **Evidently** – data drift reports           |
-| FastAPI serving + multi-stage Docker image      |                                              |
-| ruff, pytest, pre-commit, Poe tasks             |                                              |
-| GitHub Actions CI (lint, tests, Docker build) + Dependabot |                                              |
-| ADRs, CLAUDE.md, MLOps blueprint                |                                              |
+| Base (always)                                                                  | Optional (ask at creation / update)          |
+|--------------------------------------------------------------------------------|----------------------------------------------|
+| `src/` package organised by ML stage                                           | **DVC** – data & pipeline versioning         |
+| Pydantic config (YAML + env vars)                                              | **dbt + DuckDB** – SQL transformations/tests |
+| Data contracts (pandera)                                                       | **Prefect** – orchestration & scheduling     |
+| Tests: unit / data / model (MFT·INV·DIR) / integration                         | **docker compose** – API + MLflow server     |
+| MLflow tracking + Model Registry (champion alias)                              | **Evidently** – data drift reports           |
+| FastAPI serving + multi-stage Docker image                                     |                                              |
+| ruff, pytest, pre-commit, Poe tasks                                            |                                              |
+| GitHub Actions CI (lint, tests, audit, Docker smoke test; weekly) + Dependabot |                                              |
+| ADRs, CLAUDE.md, MLOps blueprint                                               |                                              |
 
 ## Repository layout
 
