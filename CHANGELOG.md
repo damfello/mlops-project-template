@@ -1,81 +1,88 @@
 # Changelog
 
-All notable changes to this template. Format based on
-[Keep a Changelog](https://keepachangelog.com); versions follow
+What changes for projects created or updated with this template. Format:
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org).
+
+## [0.4.0] - 2026-12-03
+
+### Changed
+- New projects default to Python 3.14. Choose 3.13 when a dependency has no 3.14
+  wheels yet (e.g. TensorFlow, used by Meridian).
+- Requires Copier 9.19.1 or newer, the oldest version tested in CI.
+- `uv run poe lint` also type-checks `src` with mypy (strict).
+- uv is pinned to 0.13.12 in CI, the Docker image and pre-commit.
+
+### Added
+- `uv run poe audit`: checks every locked dependency for known vulnerabilities.
+  Also runs in CI.
+- The template's own CI runs weekly, so upstream breakage shows up before you
+  create a project.
+
+### Removed
+- Python 3.12. `copier update --defaults` moves a 3.12 project to 3.14; answer
+  3.13 instead if a dependency needs it.
+
+### Fixed
+- Quotes or backslashes in the name, description or author are rejected when
+  asked, instead of producing an invalid `pyproject.toml`.
+- The API returns 422, not 500, for NaN, infinite or overflowing inputs.
+- Copier before 9.6 skipped the setup tasks but still reported success; it is
+  now refused.
+
+### Security
+- Generated CI: read-only token, actions pinned to a commit SHA, no stored git
+  credentials, job timeouts.
 
 ## [0.3.1] - 2026-11-12
 
 ### Fixed
-- Package docstring (`__init__.py`) is now a short summary line plus the description
-  wrapped at 84 columns: a long description no longer breaks `ruff check` (E501).
-- Setup tasks fail fast with a clear message when git has no `user.name` /
-  `user.email`, instead of failing at the last step (the first commit). Copier then
-  removes the new project, so the fix is to set the identity and copy again.
+- A long description no longer breaks `ruff check` in the package docstring.
+- Setup stops at the start with a clear message when git has no `user.name` or
+  `user.email`, instead of failing at the first commit.
 
 ### Added
-- `docs/new_project_guide.md`: one-command, non-interactive `copier copy` recipe and
-  troubleshooting for a missing git identity and for projects created with setup = No
-  (manual setup now includes the first commit).
-- Template test renders with a multi-line description (docstring regression test).
+- New project guide: one-command `copier copy` and troubleshooting.
 
 ## [0.3.0] - 2026-11-11
 
 ### Added
-- `run_setup` question (default: yes) and Copier tasks that run after `copier copy`:
-  `git init`, `uv sync`, `pre-commit install` and the first commit. They never run on
-  `copier update`.
-- `docs/new_project_guide.md`: step-by-step guide (Ubuntu/WSL) from prerequisites to
-  publishing on GitHub, daily workflow and template updates.
-- Template test verifies the setup tasks (first commit, `uv.lock`, pre-commit hook).
-
-### Changed
-- Post-copy message adapted to whether setup ran, with a link to the guide.
+- Optional setup after `copier copy` (default: yes): `git init`, `uv sync`,
+  `pre-commit install` and a first commit.
+- `docs/new_project_guide.md`: from prerequisites to publishing on GitHub
+  (Ubuntu/WSL).
 
 ### Fixed
-- `check-added-large-files` pre-commit hook no longer blocks `uv.lock` (it exceeds
-  1 MB when several optional components are enabled).
+- The large-file pre-commit hook no longer blocks `uv.lock`.
 
 ## [0.2.0] - 2026-11-11
 
 ### Added
-- Tests generated for optional components: Prefect flow (`tests/integration/test_flow.py`)
-  and Evidently drift report (`tests/unit/test_drift.py`).
-- CLI tests for `pipelines/run.py`.
-- Coverage quality gate: tests fail below 85 % coverage.
-- Dependabot in generated projects (uv, GitHub Actions, Docker base images; monthly).
-- Template CI: matrix Python 3.12 / 3.13 × base / all components, pre-commit run on the
-  generated project, Docker smoke test checks that the model is loaded, and a job that
-  renders the previous tag and runs `copier update` to verify upgrades.
-- `scripts/test_template.sh update` profile.
+- Tests for the optional components (Prefect flow, drift report) and the CLI.
+- Tests fail below 85 % coverage.
+- Dependabot: monthly updates for dependencies, GitHub Actions and Docker images.
+- Template CI renders every profile and Python version and tests `copier update`
+  from the previous release.
 
 ### Changed
-- `httpx` → `httpx2` for FastAPI's TestClient (removes deprecation warning).
-- MLflow model logged with an explicit signature (float features in, class
-  probabilities out) and `predict_proba` as pyfunc method (removes integer-schema warning).
-
-### Fixed
-- `scripts/test_template.sh` is executable in git.
+- MLflow models are logged with an explicit signature (float features in, class
+  probabilities out).
 
 ## [0.1.0] - 2026-11-11
 
 ### Added
-- Copier-based template (`copier.yml`, `template/` subdirectory) with questions for
-  name, package, Python version (3.12 / 3.13) and optional components.
-- Walking-skeleton package organised by ML stage: data (ingest + pandera contracts),
-  features (shared by training and serving), training (MLflow), evaluation
-  (quality gate), serving (FastAPI), pipelines (CLI).
-- Test suite: unit, data contracts, behavioural model tests (MFT / INV / DIR),
-  integration (API + end-to-end pipeline), training-serving parity test.
-- uv dependency groups (`dev`, `serving`, `training`, `notebooks`); multi-stage
-  Docker image with serving dependencies only, non-root user and healthcheck.
-- Poe the Poet task runner (cross-platform), ruff, pre-commit, GitHub Actions CI.
-- Docs: MLOps blueprint, ADR template + ADR-0001, CLAUDE.md, notebooks guidelines.
-- Optional components: DVC, dbt + DuckDB, Prefect, docker compose + MLflow server,
-  Evidently drift reports.
-- `.gitattributes` forcing LF line endings.
+- Copier template whose pipeline runs end to end on day one: synthetic data,
+  pandera contracts, shared features, MLflow training, quality gate, FastAPI.
+- Tests: unit, data contracts, behavioural (MFT / INV / DIR), integration and
+  training-serving parity.
+- uv dependency groups, serving-only Docker image, Poe tasks, ruff, pre-commit
+  and GitHub Actions CI.
+- Docs: MLOps blueprint, ADRs, `CLAUDE.md`.
+- Optional components: DVC, dbt + DuckDB, Prefect, docker compose with an MLflow
+  server, Evidently.
 
-### Changed
-- Replaced the previous flat template (empty placeholder files, `src/` without a
-  package, single dependency list) with the structure above.
-- `black` replaced by `ruff format`.
+[0.4.0]: https://github.com/damfello/mlops-project-template/compare/v0.3.1...v0.4.0
+[0.3.1]: https://github.com/damfello/mlops-project-template/compare/v0.3.0...v0.3.1
+[0.3.0]: https://github.com/damfello/mlops-project-template/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/damfello/mlops-project-template/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/damfello/mlops-project-template/tree/v0.1.0

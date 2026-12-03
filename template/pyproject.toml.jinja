@@ -6,8 +6,7 @@ readme = "README.md"
 requires-python = ">={{ python_version }}"
 authors = [{ name = "{{ author_name }}" }]
 license = "MIT"
-# Core dependencies: what the package needs to run in ANY context
-# (training and serving). Keep this list small: it ends up in the Docker image.
+# Needed by training and serving alike. Keep it small: it ends up in the image.
 dependencies = [
     "joblib>=1.4",
     "loguru>=0.7",
@@ -23,8 +22,6 @@ dependencies = [
 [project.scripts]
 {{ project_slug }} = "{{ package_name }}.pipelines.run:main"
 
-# Dependency groups (PEP 735): installed locally, excluded from the production
-# image unless explicitly requested (see Dockerfile).
 [dependency-groups]
 dev = [
     "httpx2>=2.0",  # used by FastAPI's TestClient
@@ -103,9 +100,6 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/{{ package_name }}"]
 
-# ---------------------------------------------------------------------------
-# Tooling
-# ---------------------------------------------------------------------------
 [tool.ruff]
 line-length = 88
 target-version = "py{{ python_version | replace('.', '') }}"
@@ -145,10 +139,7 @@ filterwarnings = [
 source = ["src/{{ package_name }}"]
 omit = ["*/__main__.py"]
 
-# ---------------------------------------------------------------------------
-# Task runner (Poe the Poet): the SAME commands run locally and in CI.
-# Usage: uv run poe <task>    |   list tasks: uv run poe
-# ---------------------------------------------------------------------------
+# Poe the Poet tasks: the same commands run locally and in CI (`uv run poe` lists them).
 [tool.poe.tasks.lint]
 help = "Static checks: ruff lint + format check + type check"
 sequence = ["ruff check .", "ruff format --check .", "mypy src"]
