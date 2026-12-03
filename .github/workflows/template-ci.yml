@@ -56,6 +56,30 @@ jobs:
           docker logs demo
           exit 1
 
+  min-copier:
+    name: minimum Copier version (base)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          python-version: "3.13"
+
+      - name: Configure git
+        run: |
+          git config --global user.email "ci@example.com"
+          git config --global user.name "ci"
+          git config --global init.defaultBranch main
+
+      - name: Render with the oldest Copier the template supports
+        env:
+          OUT_DIR: ${{ runner.temp }}
+          COPIER_SPEC: copier==9.19.1
+        run: bash scripts/test_template.sh base
+
   update:
     name: copier update from previous tag
     runs-on: ubuntu-latest

@@ -65,6 +65,7 @@ scripts/test_template.sh base     # render with defaults: pre-commit, lint, test
 scripts/test_template.sh all      # same with every optional component
 scripts/test_template.sh update   # render the previous tag and `copier update` to HEAD
 PYTHON=3.12 scripts/test_template.sh base   # another Python version
+COPIER_SPEC=copier==9.19.1 scripts/test_template.sh base   # minimum supported Copier
 ```
 
 Release process (semantic versioning — projects update to tags):

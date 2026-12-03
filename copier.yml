@@ -6,7 +6,7 @@
 # Update a project:   uvx copier update --trust      (run inside the project)
 # =============================================================================
 
-_min_copier_version: "9.4.0"
+_min_copier_version: "9.19.1"
 _subdirectory: template
 _answers_file: .copier-answers.yml
 
@@ -23,7 +23,10 @@ _skip_if_exists:
 project_name:
   type: str
   help: Human-readable project name (e.g. "MTA AB Test Engine")
-  validator: "{% if not project_name.strip() %}Project name cannot be empty{% endif %}"
+  validator: >-
+    {% if not project_name.strip() %}Project name cannot be empty
+    {% elif '"' in project_name or '\\' in project_name %}Do not use double quotes or backslashes
+    {% endif %}
 
 project_slug:
   type: str
@@ -47,11 +50,15 @@ description:
   type: str
   help: One-line project description
   default: "An MLOps project built with the mlops-project-template framework"
+  validator: >-
+    {% if '"' in description or '\\' in description %}Do not use double quotes or backslashes{% endif %}
 
 author_name:
   type: str
   help: Author name (used in pyproject.toml and LICENSE)
   default: "Duvan Fruto"
+  validator: >-
+    {% if '"' in author_name or '\\' in author_name %}Do not use double quotes or backslashes{% endif %}
 
 python_version:
   type: str
