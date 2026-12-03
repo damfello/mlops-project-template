@@ -103,7 +103,8 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: ${{ env.UV_VERSION }}
-          python-version: "3.13"
+          # Exported as UV_PYTHON for later steps: must match PYTHON below.
+          python-version: "3.14"
 
       - name: Configure git
         run: |
@@ -114,6 +115,7 @@ jobs:
       - name: Render with the oldest Copier the template supports
         env:
           OUT_DIR: ${{ runner.temp }}
+          PYTHON: "3.14"
           COPIER_SPEC: copier==9.19.1
         run: bash scripts/test_template.sh base
 
