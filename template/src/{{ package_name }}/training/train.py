@@ -30,6 +30,13 @@ ESTIMATORS: dict[str, type[ClassifierMixin]] = {
     "random_forest": RandomForestClassifier,
 }
 
+# MLflow saves sklearn models with skops, which refuses to load types it was
+# not told to trust. Add the types a new estimator needs (the error names them)
+# after checking they come from a library you trust.
+SKOPS_TRUSTED_TYPES: dict[str, list[str]] = {
+    "random_forest": ["sklearn.tree._tree.Tree"],
+}
+
 
 def build_estimator(name: str, params: dict[str, Any], seed: int) -> Pipeline:
     """Create an (unfitted) sklearn pipeline from the config."""
@@ -80,6 +87,7 @@ def run_training(config: ProjectConfig, model_path: Path, tracking_uri: str) -> 
             signature=signature,
             input_example=X.head(5).astype("float64"),
             pyfunc_predict_fn="predict_proba",
+            skops_trusted_types=SKOPS_TRUSTED_TYPES.get(config.model.name),
         )
 
         model_path.parent.mkdir(parents=True, exist_ok=True)

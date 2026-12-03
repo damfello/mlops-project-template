@@ -1,0 +1,34 @@
+"""Every configurable estimator can be logged to MLflow and loaded back."""
+
+import json
+from pathlib import Path
+
+import mlflow.sklearn
+import pytest
+
+from {{ package_name }}.config import load_config
+from {{ package_name }}.data.ingest import TARGET_COLUMN
+from {{ package_name }}.features.build import build_features
+from {{ package_name }}.training.train import ESTIMATORS, metadata_path, run_training
+
+pytestmark = pytest.mark.integration
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+
+@pytest.mark.parametrize("model_name", sorted(ESTIMATORS))
+def test_estimator_round_trips_through_mlflow(model_name, raw_df, tmp_path):
+    features = build_features(raw_df)
+    features[TARGET_COLUMN] = raw_df[TARGET_COLUMN]
+    config = load_config(PROJECT_ROOT / "configs/config.yaml")
+    config.model.name, config.model.params = model_name, {}
+    config.data.train_path = tmp_path / "train.csv"
+    features.to_csv(config.data.train_path, index=False)
+
+    candidate = tmp_path / "candidate.joblib"
+    run_training(config, candidate, f"sqlite:///{tmp_path}/mlflow.db")
+
+    model_uri = json.loads(metadata_path(candidate).read_text())["model_uri"]
+    loaded = mlflow.sklearn.load_model(model_uri)
+    X = features.drop(columns=[TARGET_COLUMN]).head()
+    assert loaded.predict_proba(X).shape == (5, 2)
