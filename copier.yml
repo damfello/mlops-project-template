@@ -62,11 +62,11 @@ author_name:
 
 python_version:
   type: str
-  help: Python version
+  help: Python version (3.13 if a dependency has no 3.14 wheels yet, e.g. TensorFlow)
   choices:
+    - "3.14"
     - "3.13"
-    - "3.12"
-  default: "3.13"
+  default: "3.14"
 
 # ---------------------------------------------------------------------------
 # Optional components (activate them when the project actually needs them;

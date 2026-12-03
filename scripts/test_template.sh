@@ -5,13 +5,13 @@
 #   scripts/test_template.sh all         # every optional component enabled
 #   scripts/test_template.sh update      # render the previous tag, then `copier update` to HEAD
 #
-# Env vars: OUT_DIR (where to render), PYTHON (3.12 | 3.13, default 3.13),
+# Env vars: OUT_DIR (where to render), PYTHON (3.13 | 3.14, default 3.14),
 #           COPIER_SPEC (Copier to run, e.g. copier==9.19.1; default: latest)
 # Used locally and by .github/workflows/template-ci.yml (same commands).
 set -euo pipefail
 
 PROFILE="${1:-base}"
-PYTHON="${PYTHON:-3.13}"
+PYTHON="${PYTHON:-3.14}"
 TEMPLATE_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 OUT_DIR="${OUT_DIR:-$(mktemp -d)}/demo-${PROFILE}-py${PYTHON/./}"
 
@@ -84,6 +84,9 @@ uv run pre-commit run --all-files
 
 echo ">> Lint + tests"
 uv run poe check
+
+echo ">> Dependency vulnerabilities"
+uv run poe audit
 
 echo ">> End-to-end pipeline"
 uv run poe pipeline

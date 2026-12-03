@@ -32,7 +32,7 @@ uvx copier copy --trust --defaults --data project_name="My Project" --data descr
 Interactively, Copier asks for:
 
 - **Name, slug, package** – the package name is used in imports (`from <package> import ...`).
-- **Python version** – 3.13 unless a library requires 3.12.
+- **Python version** – 3.14 unless a dependency has no 3.14 wheels yet (e.g. TensorFlow, used by Meridian): then 3.13.
 - **Optional components** – enable only what the project needs *now*; the rest can be
   added later with `copier update` (see §6). Record each choice in an ADR.
 - **Run setup now?** – keep **Yes**: it runs `git init`, `uv sync` (creates `.venv` and
