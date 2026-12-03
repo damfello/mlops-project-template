@@ -6,27 +6,57 @@ on:
     branches: [main]
     tags: ["v*"]
   pull_request:
+  # New projects resolve the latest dependencies: catch upstream breakage
+  # every week instead of on the day a project is created.
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: template-ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  UV_VERSION: "0.13.12"
+
 jobs:
+  lint-workflows:
+    name: Workflow security (zizmor)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+
+      - name: Audit workflows
+        run: uvx zizmor@1.33.1 --offline .github/workflows
+
   render-and-test:
     name: ${{ matrix.profile }} · py${{ matrix.python }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         profile: [base, all]
         python: ["3.12", "3.13"]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0   # Copier needs git history/tags
+          fetch-depth: 0 # Copier needs git history/tags
+          persist-credentials: false
 
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          version: ${{ env.UV_VERSION }}
           python-version: ${{ matrix.python }}
 
       - name: Configure git
@@ -39,11 +69,15 @@ jobs:
         env:
           OUT_DIR: ${{ runner.temp }}
           PYTHON: ${{ matrix.python }}
-        run: bash scripts/test_template.sh ${{ matrix.profile }}
+          PROFILE: ${{ matrix.profile }}
+        run: bash scripts/test_template.sh "$PROFILE"
 
       - name: Build and smoke-test the generated Docker image
+        env:
+          RUNNER_TEMP_DIR: ${{ runner.temp }}
+          PROFILE: ${{ matrix.profile }}
         run: |
-          cd "${{ runner.temp }}"/demo-${{ matrix.profile }}-py*
+          cd "$RUNNER_TEMP_DIR"/demo-"$PROFILE"-py*
           docker build -t demo:ci .
           docker run -d --name demo -p 8000:8000 \
             -v "$PWD/models:/app/models:ro" demo:ci
@@ -59,13 +93,16 @@ jobs:
   min-copier:
     name: minimum Copier version (base)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          version: ${{ env.UV_VERSION }}
           python-version: "3.13"
 
       - name: Configure git
@@ -83,13 +120,16 @@ jobs:
   update:
     name: copier update from previous tag
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          version: ${{ env.UV_VERSION }}
           python-version: "3.13"
 
       - name: Configure git

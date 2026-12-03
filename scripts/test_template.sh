@@ -76,6 +76,9 @@ fi
 echo ">> Installing"
 uv sync
 
+echo ">> Workflow security (zizmor)"
+uvx zizmor@1.33.1 --offline .github/workflows
+
 echo ">> Pre-commit hooks (format, lint, lockfile, notebooks...)"
 uv run pre-commit run --all-files
 
