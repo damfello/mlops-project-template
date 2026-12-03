@@ -1,8 +1,9 @@
-"""Training: fit a model and record the run in MLflow.
+"""Training: fit a candidate model and record the run in MLflow.
 
 ``train_model`` is pure (data in -> fitted model out) so tests can call it
-without MLflow. ``run_training`` adds the I/O: reading data, saving the model
-artifact and logging params + model to MLflow for traceability.
+without MLflow. ``run_training`` adds the I/O: reading data, saving the
+candidate and logging params + model to MLflow for traceability. Whether the
+candidate is served is decided later by ``promotion``.
 """
 
 from __future__ import annotations
@@ -24,7 +25,7 @@ from sklearn.preprocessing import StandardScaler
 from ..config import ProjectConfig
 from ..data.ingest import TARGET_COLUMN
 
-MODEL_REGISTRY: dict[str, type[ClassifierMixin]] = {
+ESTIMATORS: dict[str, type[ClassifierMixin]] = {
     "logistic_regression": LogisticRegression,
     "random_forest": RandomForestClassifier,
 }
@@ -32,9 +33,9 @@ MODEL_REGISTRY: dict[str, type[ClassifierMixin]] = {
 
 def build_estimator(name: str, params: dict[str, Any], seed: int) -> Pipeline:
     """Create an (unfitted) sklearn pipeline from the config."""
-    if name not in MODEL_REGISTRY:
-        raise ValueError(f"Unknown model '{name}'. Options: {sorted(MODEL_REGISTRY)}")
-    estimator = MODEL_REGISTRY[name](random_state=seed, **params)
+    if name not in ESTIMATORS:
+        raise ValueError(f"Unknown model '{name}'. Options: {sorted(ESTIMATORS)}")
+    estimator = ESTIMATORS[name](random_state=seed, **params)
     return Pipeline([("scaler", StandardScaler()), ("model", estimator)])
 
 
@@ -52,7 +53,7 @@ def metadata_path(model_path: Path) -> Path:
 
 
 def run_training(config: ProjectConfig, model_path: Path, tracking_uri: str) -> Path:
-    """Train on the train split, save the model and log the run to MLflow."""
+    """Train on the train split, save the candidate and log the run to MLflow."""
     import mlflow  # imported here: serving never needs MLflow installed
     import mlflow.sklearn
     from mlflow.models import infer_signature
@@ -73,7 +74,7 @@ def run_training(config: ProjectConfig, model_path: Path, tracking_uri: str) -> 
         # Explicit signature = the model contract: float features in,
         # class probabilities out (what the API serves).
         signature = infer_signature(X.astype("float64"), model.predict_proba(X))
-        mlflow.sklearn.log_model(
+        model_info = mlflow.sklearn.log_model(
             model,
             name="model",
             signature=signature,
@@ -85,6 +86,7 @@ def run_training(config: ProjectConfig, model_path: Path, tracking_uri: str) -> 
         joblib.dump(model, model_path)
         metadata = {
             "mlflow_run_id": run.info.run_id,
+            "model_uri": model_info.model_uri,
             "model_name": config.model.name,
             "params": config.model.params,
             "features": list(X.columns),
@@ -92,5 +94,5 @@ def run_training(config: ProjectConfig, model_path: Path, tracking_uri: str) -> 
         }
         metadata_path(model_path).write_text(json.dumps(metadata, indent=2))
 
-    logger.info("Model saved -> {} (MLflow run {})", model_path, run.info.run_id)
+    logger.info("Candidate saved -> {} (MLflow run {})", model_path, run.info.run_id)
     return model_path

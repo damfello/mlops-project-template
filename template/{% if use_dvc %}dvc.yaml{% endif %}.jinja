@@ -42,19 +42,38 @@ stages:
       - configs/config.yaml:
           - model
     outs:
-      - models/model.joblib
-      - models/model.meta.json:
+      - models/candidate.joblib
+      - models/candidate.meta.json:
           cache: false
 
   evaluate:
     cmd: uv run python -m {{ package_name }}.pipelines.run --stage evaluate
     deps:
       - src/{{ package_name }}/evaluation/evaluate.py
-      - models/model.joblib
+      - models/candidate.joblib
       - data/processed/test.csv
     params:
       - configs/config.yaml:
           - evaluation.min_roc_auc
     metrics:
       - reports/metrics.json:
+          cache: false
+
+  promote:
+    cmd: uv run python -m {{ package_name }}.pipelines.run --stage promote
+    deps:
+      - src/{{ package_name }}/promotion/promote.py
+      - models/candidate.joblib
+      - data/processed/test.csv
+    params:
+      - configs/config.yaml:
+          - evaluation.min_roc_auc
+          - registry
+    # The result depends on the MLflow registry, which DVC cannot see:
+    # always re-run, and do not cache the exported champion.
+    always_changed: true
+    outs:
+      - models/model.joblib:
+          cache: false
+      - models/model.meta.json:
           cache: false

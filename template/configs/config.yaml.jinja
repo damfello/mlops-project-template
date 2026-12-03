@@ -17,6 +17,7 @@ model:
   params:
     C: 1.0
     max_iter: 1000
+  candidate_path: models/candidate.joblib   # written by train, read by evaluate and promote
 
 evaluation:
   min_roc_auc: 0.75           # quality gate: below this, the pipeline fails
@@ -24,3 +25,7 @@ evaluation:
 
 tracking:
   experiment_name: {{ project_slug }}
+
+registry:
+  model_name: {{ project_slug }}   # MLflow Model Registry
+  champion_alias: champion         # the version carrying it is the one served

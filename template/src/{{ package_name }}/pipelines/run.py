@@ -21,6 +21,7 @@ from ..data.ingest import ingest
 from ..data.validation import validate
 from ..evaluation.evaluate import run_evaluation
 from ..features.build import make_feature_splits
+from ..promotion.promote import run_promotion
 from ..training.train import run_training
 
 
@@ -43,11 +44,15 @@ def stage_features(cfg: ProjectConfig, _: Settings) -> None:
 
 
 def stage_train(cfg: ProjectConfig, settings: Settings) -> None:
-    run_training(cfg, settings.model_path, settings.mlflow_tracking_uri)
+    run_training(cfg, cfg.model.candidate_path, settings.mlflow_tracking_uri)
 
 
 def stage_evaluate(cfg: ProjectConfig, settings: Settings) -> None:
-    run_evaluation(cfg, settings.model_path, settings.mlflow_tracking_uri)
+    run_evaluation(cfg, cfg.model.candidate_path, settings.mlflow_tracking_uri)
+
+
+def stage_promote(cfg: ProjectConfig, settings: Settings) -> None:
+    run_promotion(cfg, settings.model_path, settings.mlflow_tracking_uri)
 
 
 STAGES: dict[str, Callable[[ProjectConfig, Settings], None]] = {
@@ -56,6 +61,7 @@ STAGES: dict[str, Callable[[ProjectConfig, Settings], None]] = {
     "features": stage_features,
     "train": stage_train,
     "evaluate": stage_evaluate,
+    "promote": stage_promote,
 }
 
 

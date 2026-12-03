@@ -40,7 +40,7 @@ def load_model() -> None:
     state["model"] = joblib.load(model_path)
     meta_file = metadata_path(model_path)
     if meta_file.exists():
-        state["model_version"] = json.loads(meta_file.read_text())["mlflow_run_id"]
+        state["model_version"] = json.loads(meta_file.read_text())["model_version"]
     logger.info("Loaded model from {}", model_path)
 
 

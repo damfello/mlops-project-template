@@ -45,6 +45,7 @@ class DataConfig(BaseModel):
 class ModelConfig(BaseModel):
     name: str
     params: dict[str, Any] = Field(default_factory=dict)
+    candidate_path: Path = Path("models/candidate.joblib")
 
 
 class EvaluationConfig(BaseModel):
@@ -56,12 +57,18 @@ class TrackingConfig(BaseModel):
     experiment_name: str
 
 
+class RegistryConfig(BaseModel):
+    model_name: str = "model"
+    champion_alias: str = "champion"
+
+
 class ProjectConfig(BaseModel):
     random_seed: int = 42
     data: DataConfig
     model: ModelConfig
     evaluation: EvaluationConfig
     tracking: TrackingConfig
+    registry: RegistryConfig = Field(default_factory=RegistryConfig)
 
 
 def load_config(path: str | Path | None = None) -> ProjectConfig:

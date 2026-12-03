@@ -179,6 +179,10 @@ exit $status
 help = "Run the full pipeline: ingest -> validate -> features -> train -> evaluate"
 cmd = "python -m {{ package_name }}.pipelines.run --stage all"
 
+[tool.poe.tasks.export-champion]
+help = "Export the registry's champion to models/ (e.g. after a rollback)"
+cmd = "python -m {{ package_name }}.promotion.promote"
+
 [tool.poe.tasks.serve]
 help = "Run the prediction API locally with auto-reload"
 cmd = "uvicorn {{ package_name }}.serving.app:app --reload --port 8000"

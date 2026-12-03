@@ -23,6 +23,9 @@ Deviations are allowed when justified and recorded in an ADR (`docs/adr/`).
 ### 3. Version Control & Model Registry
 - Code: git with conventional commits; `uv.lock` committed.
 - Experiments and models: MLflow (params, metrics, model artifacts).
+- Promotion: MLflow Model Registry. A candidate becomes `champion` only if it passes
+  the quality gate and beats the champion on the current test split; the served model
+  is always exported from `champion`. Change the rule with an ADR.
 - Data and pipelines: DVC (optional component, activate when data must be versioned).
 - The template itself is versioned (semver tags + CHANGELOG); projects update with `copier update`.
 

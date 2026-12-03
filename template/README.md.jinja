@@ -14,7 +14,7 @@ Requirements: [uv](https://docs.astral.sh/uv/) and git (Docker optional).
 uv sync                      # create .venv with all dependency groups
 uv run pre-commit install    # run quality checks on every commit
 uv run poe check             # lint + tests
-uv run poe pipeline          # ingest -> validate -> features -> train -> evaluate
+uv run poe pipeline          # ingest -> validate -> features -> train -> evaluate -> promote
 uv run poe serve             # API at http://localhost:8000/docs
 ```
 
@@ -28,7 +28,7 @@ Run `uv run poe` to list every task.
 ├── docs/
 │   ├── adr/              # Architecture Decision Records
 │   └── mlops_blueprint.md
-├── models/               # trained model artifacts (git-ignored)
+├── models/               # candidate + exported champion (git-ignored)
 ├── notebooks/            # exploration only; reusable logic goes to src/
 ├── reports/              # metrics and reports (git-ignored)
 ├── src/{{ package_name }}/
@@ -37,6 +37,7 @@ Run `uv run poe` to list every task.
 │   ├── features/         # feature engineering shared by training AND serving
 │   ├── training/         # model training + MLflow tracking
 │   ├── evaluation/       # metrics + quality gate
+│   ├── promotion/        # champion / challenger (MLflow Model Registry)
 │   ├── serving/          # FastAPI app
 │   └── pipelines/        # stage orchestration (CLI{% if use_prefect %}, Prefect{% endif %})
 {%- if use_monitoring %}
@@ -56,8 +57,13 @@ Run `uv run poe` to list every task.
 | `ingest`   | source (synthetic example)   | `data/raw/dataset.csv`              |
 | `validate` | raw data                     | `data/interim/validated.csv`        |
 | `features` | validated data               | `data/processed/{train,test}.csv`   |
-| `train`    | train split                  | `models/model.joblib` + MLflow run  |
-| `evaluate` | model + test split           | `reports/metrics.json` + quality gate |
+| `train`    | train split                  | `models/candidate.joblib` + MLflow run |
+| `evaluate` | candidate + test split       | `reports/metrics.json` + quality gate |
+| `promote`  | candidate + champion         | registry alias `champion` + `models/model.joblib` |
+
+The API serves `models/model.joblib`, always exported from the registry's
+`champion`. A candidate replaces it only if it passes the quality gate and
+beats it on the current test split.
 
 Run one stage: `uv run python -m {{ package_name }}.pipelines.run --stage train`.
 Inspect experiments: `uv run poe mlflow-ui` -> http://localhost:5000.
@@ -73,7 +79,7 @@ curl -X POST localhost:8000/predict -H "Content-Type: application/json" \
 Docker (serving image only contains core + `serving` dependencies):
 
 ```bash
-uv run poe pipeline          # make sure models/model.joblib exists
+uv run poe pipeline          # exports the champion to models/model.joblib
 uv run poe docker-build
 uv run poe docker-run        # then open http://localhost:8000/health
 ```
