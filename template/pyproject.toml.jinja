@@ -73,6 +73,8 @@ monitoring = [
 {%- endif %}
 
 [tool.uv]
+# Oldest uv the template is tested with; CI installs the newest that satisfies it.
+required-version = ">=0.13.12"
 # `uv sync` installs every group locally; the Dockerfile installs only `serving`.
 default-groups = [
     "dev",

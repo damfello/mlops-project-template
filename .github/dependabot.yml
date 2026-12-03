@@ -1,7 +1,16 @@
-# Keeps the template's own CI actions up to date.
+# Keeps the template's own CI actions, and the pre-commit hooks it ships to
+# new projects, up to date.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+
+  - package-ecosystem: pre-commit
+    directory: /template
+    schedule:
+      interval: monthly
+    groups:
+      pre-commit-hooks:
+        patterns: ["*"]

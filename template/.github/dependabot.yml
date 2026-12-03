@@ -9,6 +9,14 @@ updates:
       python-deps:
         patterns: ["*"]
 
+  - package-ecosystem: pre-commit     # hook revisions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      pre-commit-hooks:
+        patterns: ["*"]
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
